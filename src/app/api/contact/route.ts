@@ -22,11 +22,17 @@ export async function POST(request: Request) {
     const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
     const ip = forwarded || request.headers.get('x-real-ip') || 'unknown'
     const ipHash = createHash('sha256').update(ip).digest('hex')
-    const { data: allowed, error: limitError } = await supabase.rpc('check_contact_rate_limit', { p_ip_hash: ipHash })
-    if (limitError || !allowed) return NextResponse.json({ message: 'Too many messages have been sent recently. Try again later.' }, { status: 429 })
+    const { data: accepted, error } = await supabase.rpc('submit_contact_message', {
+      p_name: name,
+      p_email: email,
+      p_subject: subject,
+      p_message: message,
+      p_ip_hash: ipHash,
+      p_honeypot: honeypot,
+    })
 
-    const { error } = await supabase.from('contact_messages').insert({ sender_name: name, email, subject: subject || null, message })
     if (error) return NextResponse.json({ message: 'The message could not be sent. Try again shortly.' }, { status: 400 })
+    if (!accepted) return NextResponse.json({ message: 'Too many messages have been sent recently. Try again later.' }, { status: 429 })
 
     return NextResponse.json({ message: 'Your message has been received.' })
   } catch {

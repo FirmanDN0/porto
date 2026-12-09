@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-  const entries: MetadataRoute.Sitemap = [{ url: baseUrl, lastModified: new Date(), changeFrequency: 'monthly', priority: 1 }]
+  const entries: MetadataRoute.Sitemap = [{ url: baseUrl, changeFrequency: 'monthly', priority: 1 }]
   const supabase = await createClient()
   if (!supabase) return entries
 

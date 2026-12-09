@@ -1,4 +1,4 @@
-export type FieldType = 'text' | 'textarea' | 'number' | 'date' | 'checkbox' | 'url' | 'email' | 'json'
+export type FieldType = 'text' | 'textarea' | 'number' | 'date' | 'checkbox' | 'url' | 'email' | 'json' | 'tags' | 'repeatable' | 'links' | 'media'
 export type ModuleField = { name: string; label: string; type: FieldType; required?: boolean; full?: boolean }
 export type AdminModule = { title: string; table: string; fields: ModuleField[]; singleton?: boolean; readLabel: string }
 
@@ -9,13 +9,13 @@ export const adminModules: Record<string, AdminModule> = {
     { name: 'headline', label: 'Headline', type: 'textarea', full: true },
     { name: 'short_introduction', label: 'Short introduction', type: 'textarea', full: true },
     { name: 'detailed_biography', label: 'Detailed biography', type: 'textarea', full: true },
-    { name: 'profile_image_url', label: 'Profile image URL', type: 'url' },
+    { name: 'profile_image_url', label: 'Profile image', type: 'media' },
     { name: 'location', label: 'Location', type: 'text' },
     { name: 'email', label: 'Email', type: 'email' },
     { name: 'phone', label: 'Phone', type: 'text' },
     { name: 'availability_status', label: 'Availability status', type: 'text' },
-    { name: 'personal_interests', label: 'Personal interests (JSON array)', type: 'json', full: true },
-    { name: 'cv_url', label: 'CV URL', type: 'url' },
+    { name: 'personal_interests', label: 'Personal interests', type: 'tags', full: true },
+    { name: 'cv_url', label: 'CV document', type: 'media' },
     { name: 'primary_cta_label', label: 'Primary CTA label', type: 'text' },
     { name: 'primary_cta_url', label: 'Primary CTA URL', type: 'text' },
     { name: 'secondary_cta_label', label: 'Secondary CTA label', type: 'text' },
@@ -74,7 +74,7 @@ export const adminModules: Record<string, AdminModule> = {
     { name: 'end_date', label: 'End date', type: 'date' },
     { name: 'currently_active', label: 'Currently active', type: 'checkbox' },
     { name: 'description', label: 'Description', type: 'textarea', full: true },
-    { name: 'responsibilities', label: 'Responsibilities (JSON array)', type: 'json', full: true },
+    { name: 'responsibilities', label: 'Responsibilities', type: 'repeatable', full: true },
     { name: 'display_order', label: 'Display order', type: 'number' },
     { name: 'is_visible', label: 'Visible publicly', type: 'checkbox' },
   ] },

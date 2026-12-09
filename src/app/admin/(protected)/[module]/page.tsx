@@ -5,8 +5,9 @@ import { adminModules } from '@/lib/admin/modules'
 import { saveAdminRecord, deleteAdminRecord } from '@/lib/actions/generic-admin'
 import { ConfirmDelete } from '@/components/admin/ConfirmDelete'
 import { updateMessage, deleteMessage } from '@/lib/actions/messages-admin'
-import { deleteMedia } from '@/lib/actions/media-admin'
+import { deleteMedia, setMediaVisibility } from '@/lib/actions/media-admin'
 import { MediaManager } from '@/components/admin/MediaManager'
+import { TagInput, RepeatableList, AdditionalLinks } from '@/components/admin/StructuredFields'
 import { saveSections } from '@/lib/actions/sections-admin'
 
 export default async function GenericAdminModule({ params, searchParams }: { params: Promise<{ module: string }>; searchParams: Promise<{ id?: string }> }) {
@@ -36,7 +37,7 @@ export default async function GenericAdminModule({ params, searchParams }: { par
       <MediaManager assets={assets ?? []} />
       <section className="admin-panel">
         <div className="admin-panel-header"><strong>Uploaded files</strong><span>{assets?.length ?? 0}</span></div>
-        {assets?.length ? <table className="admin-table"><thead><tr><th>Preview</th><th>Name</th><th>Type</th><th>Bucket</th><th>Actions</th></tr></thead><tbody>{assets.map((asset) => <tr key={asset.id}><td>{asset.public_url ? <img src={asset.public_url} alt={asset.alt_text || ''} style={{ width: 64, height: 48, objectFit: 'cover' }} /> : 'Document'}</td><td>{asset.original_name}</td><td>{asset.mime_type}</td><td>{asset.storage_bucket}</td><td><div style={{ display: 'flex', gap: 8 }}><a className="admin-button" href={asset.public_url || '#'} target="_blank">Open</a><ConfirmDelete action={deleteMedia} moduleKey="media" id={asset.id} label={asset.original_name || 'media'} /></div></td></tr>)}</tbody></table> : <div className="admin-empty">No media uploaded yet.</div>}
+        {assets?.length ? <table className="admin-table"><thead><tr><th>Preview</th><th>Name</th><th>Type</th><th>Bucket</th><th>Actions</th></tr></thead><tbody>{assets.map((asset) => <tr key={asset.id}><td>{asset.public_url ? <img src={asset.public_url} alt={asset.alt_text || ''} style={{ width: 64, height: 48, objectFit: 'cover' }} /> : 'Document'}</td><td>{asset.original_name}</td><td>{asset.mime_type}</td><td>{asset.storage_bucket}</td><td><div style={{ display: 'flex', gap: 8 }}>{asset.public_url && <a className="admin-button" href={asset.public_url} target="_blank">Open</a>}<form action={setMediaVisibility}><input type="hidden" name="_id" value={asset.id} /><input type="hidden" name="_public" value={asset.is_public ? 'false' : 'true'} /><button className="admin-button" type="submit">{asset.is_public ? 'Unpublish' : 'Publish'}</button></form><ConfirmDelete action={deleteMedia} moduleKey="media" id={asset.id} label={asset.original_name || 'media'} /></div></td></tr>)}</tbody></table> : <div className="admin-empty">No media uploaded yet.</div>}
       </section>
     </>
   }
@@ -58,6 +59,8 @@ export default async function GenericAdminModule({ params, searchParams }: { par
     records = result.data ?? []
     if (editId) record = records.find((item) => item.id === editId) ?? null
   }
+
+  const { data: mediaAssets } = await supabase.from('media_assets').select('id,name,original_name,public_url,mime_type').order('created_at', { ascending: false }).limit(200)
 
   let sectionRows: any[] = []
   if (module === 'settings') {
@@ -102,6 +105,24 @@ export default async function GenericAdminModule({ params, searchParams }: { par
           {config.fields.map((field) => {
             if (field.type === 'checkbox') {
               return <label className={field.full ? 'full' : ''} key={field.name}><input type="checkbox" name={field.name} defaultChecked={Boolean(record?.[field.name] ?? false)} />{field.label}</label>
+            }
+            if (field.type === 'tags') {
+              let values: string[] = []
+              try { values = JSON.parse(fieldValue(field.name, '[]')) } catch { values = [] }
+              return <TagInput key={field.name} name={field.name} values={values} />
+            }
+            if (field.type === 'repeatable') {
+              let values: string[] = []
+              try { values = JSON.parse(fieldValue(field.name, '[]')) } catch { values = [] }
+              return <RepeatableList key={field.name} name={field.name} label={field.label} values={values} />
+            }
+            if (field.type === 'links') {
+              let values: { label?: string; url?: string }[] = []
+              try { values = JSON.parse(fieldValue(field.name, '[]')) } catch { values = [] }
+              return <AdditionalLinks key={field.name} name={field.name} values={values} />
+            }
+            if (field.type === 'media') {
+              return <label className={field.full ? 'full' : ''} key={field.name}>{field.label}<select name={field.name} defaultValue={fieldValue(field.name)}><option value="">No file selected</option>{mediaAssets?.filter((asset) => asset.public_url).map((asset) => <option key={asset.id} value={asset.public_url as string}>{asset.original_name || asset.name}</option>)}</select></label>
             }
             if (field.type === 'textarea' || field.type === 'json') {
               return <label className={field.full ? 'full' : ''} key={field.name}>{field.label}<textarea name={field.name} defaultValue={fieldValue(field.name)} required={field.required} /></label>

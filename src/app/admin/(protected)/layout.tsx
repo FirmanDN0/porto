@@ -1,5 +1,8 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { requireAdmin } from '@/lib/auth/require-admin'
+
+export const instant = false
 
 const links = [
   ['Overview', '/admin'],
@@ -29,7 +32,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </nav>
         <form action="/api/auth/logout" method="post"><button className="admin-logout" type="submit">Log out</button></form>
       </aside>
-      <main className="admin-main">{children}</main>
+      <main className="admin-main"><Suspense fallback={<div className="admin-empty">Loading dashboard...</div>}>{children}</Suspense></main>
     </div>
   )
 }

@@ -18,7 +18,7 @@ export async function saveAdminRecord(formData: FormData) {
       payload[field.name] = raw === 'on' || raw === 'true'
     } else if (field.type === 'number') {
       payload[field.name] = raw === null || raw === '' ? 0 : Number(raw)
-    } else if (field.type === 'json') {
+    } else if (field.type === 'json' || field.type === 'tags' || field.type === 'repeatable' || field.type === 'links') {
       if (!raw || String(raw).trim() === '') {
         payload[field.name] = []
       } else {

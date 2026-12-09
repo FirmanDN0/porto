@@ -8,6 +8,12 @@ begin
 end;
 $$;
 
+create table public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
 create or replace function public.is_admin()
 returns boolean
 language sql stable security definer set search_path = public as $$
@@ -16,12 +22,6 @@ language sql stable security definer set search_path = public as $$
     where user_id = auth.uid() and is_active = true
   );
 $$;
-
-create table public.admin_users (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  is_active boolean not null default true,
-  created_at timestamptz not null default now()
-);
 
 create table public.profiles (
   id uuid primary key default gen_random_uuid(),

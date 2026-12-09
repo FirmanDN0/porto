@@ -48,7 +48,7 @@ npx supabase link --project-ref YOUR_PROJECT_REF
 npx supabase db push
 ```
 
-The migration creates tables, indexes, triggers, RLS policies, contact rate limiting, public/private storage buckets, and storage policies.
+The initial migration creates tables, indexes, triggers, RLS policies, contact rate limiting, public/private storage buckets, and storage policies. Apply `202612090002_security_architecture_audit.sql` after the initial migration. This follow-up migration is non-destructive and preserves existing records; it hardens public profile access, contact submission, singleton constraints, technology normalization, and media publication. Apply migrations through Supabase SQL Editor or Supabase CLI with an authorized database session.
 
 Set these environment variables:
 

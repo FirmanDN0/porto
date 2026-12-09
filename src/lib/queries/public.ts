@@ -5,7 +5,7 @@ export async function getPublicData() {
   if (!supabase) return { profile: null, settings: null, sections: [], projects: [], categories: [], skills: [], skillCategories: [], education: [], experiences: [], certifications: [], socialLinks: [] }
 
   const [profile, settings, sections, projects, categories, skills, skillCategories, education, experiences, certifications, socialLinks] = await Promise.all([
-    supabase.from('profiles').select('*').limit(1).maybeSingle(),
+    supabase.from('public_profiles').select('*').limit(1).maybeSingle(),
     supabase.from('site_settings').select('*').limit(1).maybeSingle(),
     supabase.from('site_sections').select('*').order('display_order', { ascending: true }),
     supabase.from('projects').select('*').eq('is_published', true).eq('is_visible', true).eq('status', 'published').order('is_featured', { ascending: false }).order('display_order', { ascending: true }),

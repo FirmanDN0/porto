@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import { io } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/auth/require-admin'
 
 export default async function AdminOverview() {
+  await io()
   await requireAdmin()
   const supabase = await createClient()
 

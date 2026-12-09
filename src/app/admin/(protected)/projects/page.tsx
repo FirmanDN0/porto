@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth/require-admin'
 import { createClient } from '@/lib/supabase/server'
 import { saveProject, deleteProject, duplicateProject } from '@/lib/actions/projects-admin'
 import { ConfirmDelete } from '@/components/admin/ConfirmDelete'
+import { RepeatableList, AdditionalLinks } from '@/components/admin/StructuredFields'
 
 export default async function ProjectsAdmin({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   await requireAdmin()
@@ -64,11 +65,11 @@ export default async function ProjectsAdmin({ searchParams }: { searchParams: Pr
           <label className="full">Background<textarea name="background" defaultValue={value('background')} /></label>
           <label className="full">Problem statement<textarea name="problem_statement" defaultValue={value('problem_statement')} /></label>
           <label className="full">Proposed solution<textarea name="proposed_solution" defaultValue={value('proposed_solution')} /></label>
-          <label className="full">Features (JSON array)<textarea name="features" defaultValue={value('features', '[]')} /></label>
+          <RepeatableList name="features" label="Features" values={project?.features?.filter((item: unknown): item is string => typeof item === 'string') ?? []} />
           <label className="full">Development process<textarea name="development_process" defaultValue={value('development_process')} /></label>
           <label className="full">Technical architecture<textarea name="technical_architecture" defaultValue={value('technical_architecture')} /></label>
           <label className="full">Outcomes<textarea name="outcomes" defaultValue={value('outcomes')} /></label>
-          <label className="full">Additional links (JSON array)<textarea name="additional_links" defaultValue={value('additional_links', '[]')} /></label>
+          <AdditionalLinks name="additional_links" values={Array.isArray(project?.additional_links) ? project.additional_links : []} />
           <label className="full">Gallery (JSON array of url and alt_text)<textarea name="gallery" defaultValue={JSON.stringify(gallery)} /></label>
           <label className="full">SEO title<input name="seo_title" defaultValue={value('seo_title')} /></label>
           <label className="full">SEO description<textarea name="seo_description" defaultValue={value('seo_description')} /></label>

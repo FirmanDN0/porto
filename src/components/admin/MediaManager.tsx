@@ -44,7 +44,7 @@ export function MediaManager({ assets }: { assets: any[] }) {
       <div className="admin-panel-header"><strong>Upload or replace</strong></div>
       <form className="admin-form" onSubmit={upload} style={{ padding: 18 }}>
         <label>File<input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" required /></label>
-        <label>Storage bucket<select name="bucket" defaultValue="portfolio-public"><option value="portfolio-public">Public portfolio</option><option value="portfolio-private">Private</option></select></label>
+        <label>Storage bucket<select name="bucket" defaultValue="portfolio-private"><option value="portfolio-private">Private draft</option><option value="portfolio-public">Public portfolio</option></select></label>
         <label className="full">Alternative text<input name="alt_text" maxLength={300} /></label>
         <label className="full">Replace existing file (optional)<select name="replace_id" defaultValue=""><option value="">Upload new file</option>{assets.map((asset) => <option key={asset.id} value={asset.id}>{asset.original_name}</option>)}</select></label>
         {pending && <progress className="full" value={progress} max="100">{progress}%</progress>}
