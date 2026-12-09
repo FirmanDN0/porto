@@ -1,0 +1,4 @@
+project_id = "firman-portfolio"
+
+[api]
+schemas = ["public"]
