@@ -39,10 +39,18 @@ function getSectionMeta(sections: any[], key: string, fallbackTitle: string) {
   }
 }
 
+function formatSingleDate(value?: string | null) {
+  if (!value) return ''
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim())
+  if (!match) return value
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+  return new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date)
+}
+
 function formatDateRange(start?: string | null, end?: string | null, isCurrent?: boolean) {
   if (!start && !end && !isCurrent) return null
-  const startLabel = start || ''
-  const endLabel = isCurrent ? 'Present' : end || ''
+  const startLabel = formatSingleDate(start)
+  const endLabel = isCurrent ? 'Present' : formatSingleDate(end)
   if (startLabel && endLabel) return `${startLabel} — ${endLabel}`
   return startLabel || endLabel || null
 }
@@ -252,7 +260,7 @@ async function HomeContent() {
             <p>Learning</p>
             <h2 id="education-heading">{educationMeta.title}</h2>
           </div>
-          <div className="timeline-list">
+          <div className="timeline-list" data-cols={String(Math.min(data.education.length, 3))}>
             {data.education.map((item: any) => {
               const logo = safeMediaSrc(item.institution_logo_url)
               const dateRange = formatDateRange(item.start_date, item.end_date, item.currently_studying)
@@ -283,7 +291,7 @@ async function HomeContent() {
             <p>Practice</p>
             <h2 id="experience-heading">{experienceMeta.title}</h2>
           </div>
-          <div className="timeline-list">
+          <div className="timeline-list" data-cols={String(Math.min(data.experiences.length, 3))}>
             {data.experiences.map((item: any) => {
               const logo = safeMediaSrc(item.organization_logo_url)
               const dateRange = formatDateRange(item.start_date, item.end_date, item.currently_active)
@@ -327,24 +335,34 @@ async function HomeContent() {
             <p>Credentials</p>
             <h2 id="certifications-heading">{certificationsMeta.title}</h2>
           </div>
-          <div className="timeline-list">
+          <div className="cert-list">
             {data.certifications.map((item: any) => {
               const credUrl = safeHref(item.credential_url)
               const certImg = safeMediaSrc(item.certificate_image_url)
               const dateRange = formatDateRange(item.issue_date, item.expiration_date)
+              const issuerMeta = [item.issuing_organization, dateRange].filter(Boolean).join(' · ')
               return (
-                <article key={item.id}>
-                  {certImg && <img className="timeline-logo" src={certImg} alt={`${item.name} certificate`} />}
-                  {item.issuing_organization && <p>{item.issuing_organization}</p>}
-                  <h3>{item.name}</h3>
-                  {dateRange && <p className="timeline-date">{dateRange}</p>}
-                  {item.credential_id && <p>Credential ID: {item.credential_id}</p>}
-                  {item.description && <p>{item.description}</p>}
-                  {credUrl && (
-                    <a href={credUrl} target="_blank" rel="noreferrer">
-                      View credential
+                <article className={certImg ? 'cert-row' : 'cert-row no-media'} key={item.id}>
+                  {certImg && (
+                    <a className="cert-media" href={certImg} target="_blank" rel="noreferrer" aria-label={`Open ${item.name} certificate image`}>
+                      <img src={certImg} alt={`${item.name} certificate`} />
                     </a>
                   )}
+                  <div className="cert-copy">
+                    {issuerMeta && <p className="cert-issuer">{issuerMeta}</p>}
+                    <h3>{item.name}</h3>
+                    {item.description && <p className="cert-description">{item.description}</p>}
+                    {(item.credential_id || credUrl) && (
+                      <div className="cert-meta-footer">
+                        {item.credential_id && <span className="cert-id">Credential ID: {item.credential_id}</span>}
+                        {credUrl && (
+                          <a className="cert-link" href={credUrl} target="_blank" rel="noreferrer">
+                            View credential <span aria-hidden="true">→</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </article>
               )
             })}

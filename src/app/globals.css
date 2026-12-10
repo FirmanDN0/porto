@@ -76,16 +76,37 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .skill-group li span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
 
 .timeline-list { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
-.timeline-list article { min-height: 220px; padding: 24px 28px; border-bottom: 1px solid var(--line); }
-.timeline-list article p { color: var(--muted); }
-.timeline-list article h3 { font-family: Georgia, serif; font-size: 26px; margin: 8px 0; }
+.timeline-list[data-cols="1"] { grid-template-columns: 1fr; }
+.timeline-list[data-cols="2"] { grid-template-columns: repeat(2, 1fr); }
+.timeline-list article { min-height: 180px; padding: 28px; border-bottom: 1px solid var(--line); }
+.timeline-list[data-cols="1"] article { min-height: auto; padding: 28px 0; }
+.timeline-list article p { color: var(--muted); max-width: 68ch; line-height: 1.6; margin: 6px 0; }
+.timeline-list article h3 { font-family: Georgia, serif; font-size: 28px; margin: 8px 0; line-height: 1.15; }
 .timeline-logo { width: 44px; height: 44px; object-fit: contain; margin-bottom: 12px; }
 .timeline-date { font-size: 13px; font-weight: 700; }
 .timeline-bullets { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; display: grid; gap: 6px; }
 
+.cert-list { border-top: 1px solid var(--ink); }
+.cert-row { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 36px; align-items: center; padding: 32px 0; border-bottom: 1px solid var(--line); }
+.cert-row.no-media { grid-template-columns: 1fr; }
+.cert-media { display: block; aspect-ratio: 16 / 11; background: var(--white); border: 1px solid var(--line); padding: 10px; overflow: hidden; transition: transform 160ms ease, border-color 160ms ease; }
+.cert-media:hover { transform: translateY(-2px); border-color: var(--ink); }
+.cert-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cert-issuer { margin: 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+.cert-copy h3 { margin: 8px 0 12px; font-family: Georgia, serif; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; letter-spacing: -.02em; }
+.cert-description { margin: 0; max-width: 68ch; font-size: 16px; line-height: 1.65; color: var(--ink); }
+.cert-meta-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 18px; }
+.cert-id { font-size: 13px; color: var(--muted); border: 1px solid var(--line); padding: 4px 10px; border-radius: 3px; }
+.cert-link { display: inline-flex; gap: 8px; font-size: 14px; font-weight: 800; text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+.cert-link:hover { color: var(--cobalt); border-bottom-color: var(--cobalt); }
+
 @media (min-width: 901px) {
-  .skill-group:nth-child(3n+1), .timeline-list article:nth-child(3n+1) { padding-left: 0; }
-  .skill-group:not(:nth-child(3n+1)), .timeline-list article:not(:nth-child(3n+1)) { border-left: 1px solid var(--line); }
+  .skill-group:nth-child(3n+1),
+  .timeline-list[data-cols="3"] article:nth-child(3n+1),
+  .timeline-list[data-cols="2"] article:nth-child(2n+1) { padding-left: 0; }
+  .skill-group:not(:nth-child(3n+1)),
+  .timeline-list[data-cols="3"] article:not(:nth-child(3n+1)),
+  .timeline-list[data-cols="2"] article:not(:nth-child(2n+1)) { border-left: 1px solid var(--line); }
 }
 
 .contact-section { background: var(--ink); color: var(--white); }
@@ -207,7 +228,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .project-row { grid-template-columns: 1fr; gap: 16px; padding: 24px 0; }
   .project-thumbnail, .project-placeholder { height: 260px; }
   .about-grid, .contact-grid { grid-template-columns: 1fr; }
-  .skills-list, .timeline-list { grid-template-columns: 1fr; }
+  .skills-list, .timeline-list, .timeline-list[data-cols="2"], .cert-row { grid-template-columns: 1fr; }
+  .cert-row { gap: 20px; padding: 24px 0; }
   .skill-group, .timeline-list article { padding: 24px 0; border-left: 0; }
   .public-footer { grid-template-columns: 1fr; padding: 48px 20px; }
   .footer-links { justify-content: flex-start; }
