@@ -190,7 +190,13 @@ async function HomeContent() {
               {Array.isArray(profile.personal_interests) && profile.personal_interests.length > 0 && (
                 <>
                   <dt>Interests</dt>
-                  <dd>{profile.personal_interests.join(', ')}</dd>
+                  <dd>
+                    <ul className="interest-tags">
+                      {profile.personal_interests.map((interest: string, idx: number) => (
+                        <li key={idx}>{interest}</li>
+                      ))}
+                    </ul>
+                  </dd>
                 </>
               )}
             </dl>
@@ -377,38 +383,40 @@ async function HomeContent() {
       key: 'contact',
       order: contactMeta.order,
       node: (
-        <section className="portfolio-section contact-section" id="contact" aria-labelledby="contact-heading" key="contact">
-          <div className="section-heading">
-            <p>Start a conversation</p>
-            <h2 id="contact-heading">{contactMeta.title}</h2>
-          </div>
-          <div className="contact-grid">
-            <div className="contact-details">
-              {profile?.email && profile.show_email !== false && (
-                <p>
-                  <span>Email</span>
-                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                </p>
-              )}
-              {profile?.phone && profile.show_phone && (
-                <p>
-                  <span>Phone</span>
-                  <a href={`tel:${profile.phone}`}>{profile.phone}</a>
-                </p>
-              )}
-              {profile?.location && (
-                <p>
-                  <span>Location</span>
-                  {profile.location}
-                </p>
-              )}
-              {cvUrl && (
-                <a className="secondary-button" href={cvUrl} target="_blank" rel="noreferrer">
-                  Download CV
-                </a>
-              )}
+        <section className="contact-section" id="contact" aria-labelledby="contact-heading" key="contact">
+          <div className="contact-inner">
+            <div className="section-heading">
+              <p>Start a conversation</p>
+              <h2 id="contact-heading">{contactMeta.title}</h2>
             </div>
-            <ContactForm available={settings?.contact_form_available !== false} />
+            <div className="contact-grid">
+              <div className="contact-details">
+                {profile?.email && profile.show_email !== false && (
+                  <p>
+                    <span>Email</span>
+                    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                  </p>
+                )}
+                {profile?.phone && profile.show_phone && (
+                  <p>
+                    <span>Phone</span>
+                    <a href={`tel:${profile.phone}`}>{profile.phone}</a>
+                  </p>
+                )}
+                {profile?.location && (
+                  <p>
+                    <span>Location</span>
+                    {profile.location}
+                  </p>
+                )}
+                {cvUrl && (
+                  <a className="secondary-button" href={cvUrl} target="_blank" rel="noreferrer">
+                    Download CV
+                  </a>
+                )}
+              </div>
+              <ContactForm available={settings?.contact_form_available !== false} />
+            </div>
           </div>
         </section>
       ),
