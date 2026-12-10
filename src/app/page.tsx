@@ -96,10 +96,26 @@ async function HomeContent() {
       order: heroMeta.order,
       node: (
         <section className="hero" aria-labelledby="hero-title" key="hero">
-          <div className="hero-copy" data-enter>
-            {profile.professional_title && <p className="hero-kicker">{profile.professional_title}</p>}
-            <h1 id="hero-title">{profile.headline || name}</h1>
-            {profile.short_introduction && <p className="hero-introduction">{profile.short_introduction}</p>}
+          <div className="hero-byline" data-enter>
+            {profileImage && (
+              <img className="hero-avatar" src={profileImage} alt={`${name} avatar`} />
+            )}
+            <div className="hero-byline-text">
+              {profile.professional_title && <p className="hero-kicker">{profile.professional_title}</p>}
+              {profile.location && <p className="hero-location">{profile.location}</p>}
+            </div>
+          </div>
+          <h1 id="hero-title" data-enter>{profile.headline || name}</h1>
+          <div className="hero-bottom" data-enter>
+            <div className="hero-summary">
+              {profile.short_introduction && <p className="hero-introduction">{profile.short_introduction}</p>}
+              {profile.availability_status && (
+                <p className="availability">
+                  <span aria-hidden="true" />
+                  {profile.availability_status}
+                </p>
+              )}
+            </div>
             <div className="hero-actions">
               {primaryCtaUrl && profile.primary_cta_label && (
                 <Link className="primary-button" href={primaryCtaUrl}>
@@ -117,21 +133,6 @@ async function HomeContent() {
                 </Link>
               )}
             </div>
-            {profile.availability_status && (
-              <p className="availability">
-                <span aria-hidden="true" />
-                {profile.availability_status}
-              </p>
-            )}
-          </div>
-          <div className="hero-portrait" data-enter>
-            {profileImage ? (
-              <img src={profileImage} alt={`${name} profile portrait`} />
-            ) : (
-              <div className="portrait-placeholder" aria-label="Profile image not added yet">
-                <span>{name === 'Portfolio' ? 'P' : name.slice(0, 1)}</span>
-              </div>
-            )}
           </div>
         </section>
       ),
@@ -174,32 +175,39 @@ async function HomeContent() {
           </div>
           <div className="about-grid">
             {profile.detailed_biography && <p className="about-copy">{profile.detailed_biography}</p>}
-            <dl>
-              {profile.location && (
-                <>
-                  <dt>Based</dt>
-                  <dd>{profile.location}</dd>
-                </>
+            <aside className="about-aside">
+              {profileImage && (
+                <div className="about-portrait">
+                  <img src={profileImage} alt={`${name} portrait`} />
+                </div>
               )}
-              {profile.availability_status && (
-                <>
-                  <dt>Availability</dt>
-                  <dd>{profile.availability_status}</dd>
-                </>
-              )}
-              {Array.isArray(profile.personal_interests) && profile.personal_interests.length > 0 && (
-                <>
-                  <dt>Interests</dt>
-                  <dd>
-                    <ul className="interest-tags">
-                      {profile.personal_interests.map((interest: string, idx: number) => (
-                        <li key={idx}>{interest}</li>
-                      ))}
-                    </ul>
-                  </dd>
-                </>
-              )}
-            </dl>
+              <dl>
+                {profile.location && (
+                  <>
+                    <dt>Based</dt>
+                    <dd>{profile.location}</dd>
+                  </>
+                )}
+                {profile.availability_status && (
+                  <>
+                    <dt>Availability</dt>
+                    <dd>{profile.availability_status}</dd>
+                  </>
+                )}
+                {Array.isArray(profile.personal_interests) && profile.personal_interests.length > 0 && (
+                  <>
+                    <dt>Interests</dt>
+                    <dd>
+                      <ul className="interest-tags">
+                        {profile.personal_interests.map((interest: string, idx: number) => (
+                          <li key={idx}>{interest}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </>
+                )}
+              </dl>
+            </aside>
           </div>
         </section>
       ),
