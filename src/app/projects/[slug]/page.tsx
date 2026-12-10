@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
@@ -6,6 +7,14 @@ import { getPublishedProject, getPublicData } from '@/lib/queries/public'
 import { safeHref, safeMediaSrc } from '@/lib/validation'
 import { PublicHeader } from '@/components/public/PublicHeader'
 import { PublicFooter } from '@/components/public/PublicFooter'
+
+function formatProjectDate(value?: string | null) {
+  if (!value) return ''
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim())
+  if (!match) return value
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+  return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date)
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
@@ -45,6 +54,23 @@ async function ProjectDetailContent({ params }: { params: Promise<{ slug: string
         .filter((item: { label: string; url: string | null }): item is { label: string; url: string } => Boolean(item.label && item.url))
     : []
 
+  const features = Array.isArray(project.features)
+    ? project.features.filter((item: unknown): item is string => typeof item === 'string' && Boolean(item.trim()))
+    : []
+
+  const caseSections: { key: string; title: string; markdown?: string | null; features?: string[] }[] = [
+    { key: 'overview', title: 'Overview', markdown: project.detailed_description },
+    { key: 'background', title: 'Background', markdown: project.background },
+    { key: 'problem', title: 'Problem', markdown: project.problem_statement },
+    { key: 'solution', title: 'Solution', markdown: project.proposed_solution },
+    { key: 'features', title: 'Features', features },
+    { key: 'process', title: 'Process', markdown: project.development_process },
+    { key: 'architecture', title: 'Architecture', markdown: project.technical_architecture },
+    { key: 'outcomes', title: 'Outcomes', markdown: project.outcomes },
+  ].filter((section) => Boolean(section.markdown || (section.features && section.features.length > 0)))
+
+  const hasMeta = Boolean(project.project_role || project.development_start_date || technologies.length > 0)
+
   return (
     <>
       <PublicHeader
@@ -53,11 +79,15 @@ async function ProjectDetailContent({ params }: { params: Promise<{ slug: string
         navigationConfig={publicData.settings?.navigation_config}
       />
       <main className="project-detail">
+        <nav className="project-breadcrumb" aria-label="Breadcrumb">
+          <Link className="project-back-link" href="/projects">
+            <span aria-hidden="true">←</span> All projects
+          </Link>
+        </nav>
+
         <header className="project-detail-header">
-          <p>
-            {category ? `${category} · ` : ''}
-            {project.project_role || 'Project'}
-            {project.status ? ` · ${project.status}` : ''}
+          <p className="project-kicker">
+            {[category, project.project_role || 'Project', project.status].filter(Boolean).join(' · ')}
           </p>
           <h1>{project.title}</h1>
           {project.short_description && <p className="project-lede">{project.short_description}</p>}
@@ -90,95 +120,61 @@ async function ProjectDetailContent({ params }: { params: Promise<{ slug: string
           </div>
         )}
 
-        <div className="project-meta-grid">
-          {project.project_role && (
-            <div>
-              <span>Role</span>
-              <p>{project.project_role}</p>
-            </div>
-          )}
-          {project.development_start_date && (
-            <div>
-              <span>Timeline</span>
-              <p>
-                {project.development_start_date}
-                {project.development_end_date ? ` — ${project.development_end_date}` : ' — Present'}
-              </p>
-            </div>
-          )}
-          {technologies.length > 0 && (
-            <div>
-              <span>Technology</span>
-              <p>{technologies.map((technology: any) => technology.name).join(', ')}</p>
-            </div>
-          )}
-        </div>
+        {hasMeta && (
+          <div className="project-meta-grid">
+            {project.project_role && (
+              <div>
+                <span>Role</span>
+                <p>{project.project_role}</p>
+              </div>
+            )}
+            {project.development_start_date && (
+              <div>
+                <span>Timeline</span>
+                <p>
+                  {formatProjectDate(project.development_start_date)}
+                  {project.development_end_date ? ` — ${formatProjectDate(project.development_end_date)}` : ' — Present'}
+                </p>
+              </div>
+            )}
+            {technologies.length > 0 && (
+              <div className="project-meta-tech">
+                <span>Stack</span>
+                <ul className="tech-tags">
+                  {technologies.map((technology: any) => (
+                    <li key={technology.id}>{technology.name}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
 
-        {project.detailed_description && (
-          <section className="case-section">
-            <h2>Overview</h2>
-            <div className="markdown">
-              <ReactMarkdown>{project.detailed_description}</ReactMarkdown>
-            </div>
-          </section>
-        )}
-        {project.background && (
-          <section className="case-section">
-            <h2>Background</h2>
-            <div className="markdown">
-              <ReactMarkdown>{project.background}</ReactMarkdown>
-            </div>
-          </section>
-        )}
-        {project.problem_statement && (
-          <section className="case-section">
-            <h2>Problem</h2>
-            <div className="markdown">
-              <ReactMarkdown>{project.problem_statement}</ReactMarkdown>
-            </div>
-          </section>
-        )}
-        {project.proposed_solution && (
-          <section className="case-section">
-            <h2>Solution</h2>
-            <div className="markdown">
-              <ReactMarkdown>{project.proposed_solution}</ReactMarkdown>
-            </div>
-          </section>
-        )}
-        {Array.isArray(project.features) && project.features.length > 0 && (
-          <section className="case-section">
-            <h2>Features</h2>
-            <ul className="feature-list">
-              {project.features.map((feature: string, index: number) => (
-                <li key={index}>{feature}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {project.development_process && (
-          <section className="case-section">
-            <h2>Process</h2>
-            <div className="markdown">
-              <ReactMarkdown>{project.development_process}</ReactMarkdown>
-            </div>
-          </section>
-        )}
-        {project.technical_architecture && (
-          <section className="case-section">
-            <h2>Architecture</h2>
-            <div className="markdown">
-              <ReactMarkdown>{project.technical_architecture}</ReactMarkdown>
-            </div>
-          </section>
-        )}
-        {project.outcomes && (
-          <section className="case-section">
-            <h2>Outcomes</h2>
-            <div className="markdown">
-              <ReactMarkdown>{project.outcomes}</ReactMarkdown>
-            </div>
-          </section>
+        {caseSections.length > 0 && (
+          <div className="case-sections">
+            {caseSections.map((section, index) => (
+              <section className="case-section" key={section.key} aria-labelledby={`case-${section.key}`}>
+                <div className="case-section-heading">
+                  <span className="case-index">{String(index + 1).padStart(2, '0')}</span>
+                  <h2 id={`case-${section.key}`}>{section.title}</h2>
+                </div>
+                <div className="case-section-body">
+                  {section.markdown && (
+                    <div className="markdown">
+                      <ReactMarkdown>{section.markdown}</ReactMarkdown>
+                    </div>
+                  )}
+                  {section.features && (
+                    <ul className="feature-list">
+                      {section.features.map((feature, idx) => (
+                        <li key={idx}>{feature}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </section>
+            ))}
+          </div>
         )}
 
         {images.length > 0 && (
