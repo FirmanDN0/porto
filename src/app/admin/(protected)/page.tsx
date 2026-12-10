@@ -1,9 +1,12 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { io } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/auth/require-admin'
 
-export default async function AdminOverview() {
+export const instant = false
+
+async function AdminOverviewContent() {
   await io()
   await requireAdmin()
   const supabase = await createClient()
@@ -57,5 +60,13 @@ export default async function AdminOverview() {
         </div>
       </section>
     </>
+  )
+}
+
+export default function AdminOverview() {
+  return (
+    <Suspense fallback={<div className="admin-empty">Loading overview...</div>}>
+      <AdminOverviewContent />
+    </Suspense>
   )
 }
