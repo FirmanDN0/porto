@@ -3,6 +3,15 @@ export function getSiteBaseUrl(): string {
   return raw.replace(/\/+$/, '')
 }
 
+export function normalizeHttpUrl(value: string): string {
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) && trimmed.includes('.')) {
+    return `https://${trimmed}`
+  }
+  return trimmed
+}
+
 export function isSafeHttpUrl(value: string): boolean {
   try {
     const parsed = new URL(value)

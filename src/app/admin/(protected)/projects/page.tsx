@@ -124,11 +124,11 @@ async function ProjectsAdminContent({ searchParams }: { searchParams: Promise<{ 
           </label>
           <label>
             GitHub URL
-            <input name="github_url" type="url" defaultValue={value('github_url')} />
+            <input name="github_url" type="text" placeholder="https://github.com/..." defaultValue={value('github_url')} />
           </label>
           <label>
             Live demo URL
-            <input name="live_demo_url" type="url" defaultValue={value('live_demo_url')} />
+            <input name="live_demo_url" type="text" placeholder="https://example.com" defaultValue={value('live_demo_url')} />
           </label>
           <label className="full">
             Detailed description

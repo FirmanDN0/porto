@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { getAdminSession } from '@/lib/auth/require-admin'
-import { isSafeHref, isSafeHttpUrl } from '@/lib/validation'
+import { isSafeHref, isSafeHttpUrl, normalizeHttpUrl } from '@/lib/validation'
 import type { ActionResult } from '@/lib/actions/types'
 
 function text(formData: FormData, name: string) {
@@ -50,8 +50,10 @@ export async function saveProject(_prevState: ActionResult | null, formData: For
 
   const thumbnailUrl = text(formData, 'thumbnail_url')
   const coverImageUrl = text(formData, 'cover_image_url')
-  const githubUrl = text(formData, 'github_url')
-  const liveDemoUrl = text(formData, 'live_demo_url')
+  const rawGithubUrl = text(formData, 'github_url')
+  const rawLiveDemoUrl = text(formData, 'live_demo_url')
+  const githubUrl = rawGithubUrl ? normalizeHttpUrl(rawGithubUrl) : null
+  const liveDemoUrl = rawLiveDemoUrl ? normalizeHttpUrl(rawLiveDemoUrl) : null
 
   if (thumbnailUrl && !isSafeHref(thumbnailUrl)) return { ok: false, error: 'Thumbnail URL is invalid.' }
   if (coverImageUrl && !isSafeHref(coverImageUrl)) return { ok: false, error: 'Cover image URL is invalid.' }
