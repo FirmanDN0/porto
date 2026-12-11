@@ -95,7 +95,7 @@ async function ProjectDetailContent({ params }: { params: Promise<{ slug: string
             <div className="project-links">
               {liveDemoUrl && (
                 <a className="primary-button" href={liveDemoUrl} target="_blank" rel="noreferrer">
-                  View live project
+                  Live demo <span aria-hidden="true">↗</span>
                 </a>
               )}
               {githubUrl && (
