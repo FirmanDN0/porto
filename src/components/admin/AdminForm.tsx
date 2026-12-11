@@ -1,7 +1,8 @@
 'use client'
 
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { useAdminToast } from '@/components/admin/AdminToast'
 import type { ActionResult } from '@/lib/actions/types'
 
 export function AdminForm({
@@ -16,15 +17,26 @@ export function AdminForm({
   children: React.ReactNode
 }) {
   const router = useRouter()
+  const toast = useAdminToast()
   const [state, formAction, pending] = useActionState(action, null)
+  const lastHandledRef = useRef<ActionResult | null>(null)
 
   useEffect(() => {
-    if (!state?.ok) return
-    if (state.redirectTo) {
-      router.replace(state.redirectTo)
+    if (!state || state === lastHandledRef.current) return
+    lastHandledRef.current = state
+
+    if (state.error) {
+      toast?.showToast('error', state.error)
+      return
     }
-    router.refresh()
-  }, [state, router])
+    if (state.ok) {
+      toast?.showToast('success', state.message || 'Changes saved.')
+      if (state.redirectTo) {
+        router.replace(state.redirectTo)
+      }
+      router.refresh()
+    }
+  }, [state, router, toast])
 
   return (
     <form className={className} action={formAction} style={style} aria-busy={pending}>

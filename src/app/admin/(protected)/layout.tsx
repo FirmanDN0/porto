@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { requireAdmin } from '@/lib/auth/require-admin'
+import { AdminToastProvider } from '@/components/admin/AdminToast'
 
 export const instant = false
 
@@ -46,7 +47,9 @@ async function AdminProtectedShell({ children }: { children: React.ReactNode }) 
         </form>
       </aside>
       <main className="admin-main">
-        <Suspense fallback={<div className="admin-empty">Loading dashboard...</div>}>{children}</Suspense>
+        <AdminToastProvider>
+          <Suspense fallback={<div className="admin-empty">Loading dashboard...</div>}>{children}</Suspense>
+        </AdminToastProvider>
       </main>
     </div>
   )

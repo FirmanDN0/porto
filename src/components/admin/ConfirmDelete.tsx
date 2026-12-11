@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useAdminToast } from '@/components/admin/AdminToast'
 import type { ActionResult } from '@/lib/actions/types'
 
 export function ConfirmDelete({
@@ -16,6 +17,7 @@ export function ConfirmDelete({
   label: string
 }) {
   const router = useRouter()
+  const toast = useAdminToast()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
 
@@ -27,8 +29,11 @@ export function ConfirmDelete({
     startTransition(async () => {
       const result = await action(formData)
       if (!result.ok) {
-        setError(result.error || 'Delete failed.')
+        const msg = result.error || 'Delete failed.'
+        setError(msg)
+        toast?.showToast('error', msg)
       } else {
+        toast?.showToast('success', result.message || 'Record deleted.')
         router.refresh()
       }
     })

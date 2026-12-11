@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { useAdminToast } from '@/components/admin/AdminToast'
 import type { ActionResult } from '@/lib/actions/types'
 
 export function ActionButton({
@@ -16,6 +17,7 @@ export function ActionButton({
   className?: string
 }) {
   const router = useRouter()
+  const toast = useAdminToast()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
 
@@ -26,8 +28,11 @@ export function ActionButton({
     startTransition(async () => {
       const result = await action(formData)
       if (!result.ok) {
-        setError(result.error || 'Action failed.')
+        const msg = result.error || 'Action failed.'
+        setError(msg)
+        toast?.showToast('error', msg)
       } else {
+        toast?.showToast('success', result.message || 'Done.')
         router.refresh()
       }
     })
